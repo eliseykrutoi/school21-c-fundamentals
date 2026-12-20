@@ -1,22 +1,31 @@
+#include <stdint.h>
 #include <stdio.h>
 
-int main() {
-    int first_digit, second_digit, sum_of_dig, difference_of_dig, product_of_dig, quotient_of_dig;
-    char last;
-    if (scanf("%d %d%c", &first_digit, &second_digit, &last) != 3 || last != '\n') {
-        /*error mark if we put more than two integers*/
-        printf("n/a\n");
+#include "input.h"
+
+static bool parse_integer(const char *field, long long *value) {
+    char *end;
+    errno = 0;
+    *value = strtoll(field, &end, 10);
+    return end != field && *end == '\0' && errno != ERANGE &&
+           *value >= INT32_MIN && *value <= INT32_MAX;
+}
+
+int main(void) {
+    char line[LINE_SIZE], *fields[2];
+    /* Use wider arithmetic so even the product of two 32-bit inputs fits. */
+    long long a, b;
+    if (!read_fields(line, fields, 2) ||
+        !parse_integer(fields[0], &a) || !parse_integer(fields[1], &b)) {
+        puts("n/a");
         return 0;
     }
-    sum_of_dig = first_digit + second_digit;
-    difference_of_dig = first_digit - second_digit;
-    product_of_dig = first_digit * second_digit;
-    if (second_digit == 0) {
-        /*error mark if we try to divide by 0*/
-        printf("%d %d %d n/a", sum_of_dig, difference_of_dig, product_of_dig);
+
+    printf("%lld %lld %lld ", a + b, a - b, a * b);
+    if (b == 0) {
+        puts("n/a");
     } else {
-        quotient_of_dig = first_digit / second_digit;
-        printf("%d %d %d %d", sum_of_dig, difference_of_dig, product_of_dig, quotient_of_dig);
+        printf("%lld\n", a / b);
     }
     return 0;
 }

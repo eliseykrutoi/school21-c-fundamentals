@@ -1,17 +1,29 @@
 #include <math.h>
 #include <stdio.h>
 
-int main() {
-    double x, y;
-    char check;
-    if (scanf("%lf%c", &x, &check) < 2 || check != ' ' || check != '\n' || x != 0) {
-        y = 7 * pow(10.0, -3.0) * pow(x, 4.0) +
-            ((22.8 * pow(x, 1.0 / 3.0) - 1 * pow(10.0, 3.0) * x + 3.0) / (pow(x, 2.0) / 2.0) -
-             x * pow((10.0 + x), (2.0 / x)) - 1.01);
+#include "input.h"
+
+int main(void) {
+    char line[LINE_SIZE], *fields[1];
+    double x;
+    if (!read_fields(line, fields, 1) || !parse_double(fields[0], &x) ||
+        x == 0.0 || x <= -10.0) {
+        puts("n/a");
+        return 0;
+    }
+
+    const double denominator = x * x / 2.0;
+    if (denominator == 0.0 || !isfinite(denominator)) {
+        puts("n/a");
+        return 0;
+    }
+
+    const double fraction = (22.8 * cbrt(x) - 1000.0 * x + 3.0) / denominator;
+    const double y = 0.007 * x * x * x * x + fraction - x * pow(10.0 + x, 2.0 / x) - 1.01;
+    if (isfinite(y)) {
         printf("%.1f\n", y);
     } else {
-        printf("n/a\n");
-        return 0;
+        puts("n/a");
     }
     return 0;
 }
